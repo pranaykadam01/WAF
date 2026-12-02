@@ -3,12 +3,13 @@ import sqlite3, os, subprocess
 
 app = Flask(__name__)
 app.secret_key = "supersecretkey123"
-UPLOAD_FOLDER = "uploads"
+UPLOAD_FOLDER = "/tmp/uploads"
+DB_PATH = "/tmp/jobonstreet.db"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # ── Database setup ────────────────────────────────────────────────────────────
 def init_db():
-    conn = sqlite3.connect("jobonstreet.db")
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute("""CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY, username TEXT, password TEXT, email TEXT, role TEXT DEFAULT 'user')""")
@@ -40,7 +41,7 @@ def init_db():
 init_db()
 
 def get_db():
-    conn = sqlite3.connect("jobonstreet.db")
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
