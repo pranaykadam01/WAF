@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — JobOnStreet{% endblock %}
+{% block content %}
+<style>
+.admin-wrap{padding:40px 20px;max-width:1100px;margin:0 auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#1a1a2e;color:#fff;padding:10px 14px;text-align:left}
+td{padding:10px 14px;border-bottom:1px solid #eee}
+tr:hover td{background:#f8f9fa}
+</style>
+<div class="admin-wrap">
+{% if denied %}
+  <div class="card" style="text-align:center;padding:48px">
+    <div style="font-size:48px;margin-bottom:16px">🔒</div>
+    <h2>Access Denied</h2>
+    <p style="color:#888;margin:16px 0">You need admin privileges to access this page.</p>
+    <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:12px;font-size:12px;color:#856404;margin-top:20px">
+      🔓 <strong>Broken Access Control:</strong><br>
+      Try adding <code>?admin=true</code> to the URL:<br>
+      <a href="/admin?admin=true" style="color:#856404">/admin?admin=true</a>
+    </div>
+  </div>
+{% else %}
+  <h1 style="font-size:28px;font-weight:800;margin-bottom:4px">⚙️ Admin Panel</h1>
+  <p style="color:#888;margin-bottom:28px">Full system access — Broken Access Control demo</p>
+
+  <div style="background:#f8d7da;border:1px solid #f5c6cb;border-radius:6px;padding:10px 14px;font-size:12px;color:#721c24;margin-bottom:24px">
+    🔓 <strong>Broken Access Control:</strong> This page is accessible by adding <code>?admin=true</code> to any user's URL — no server-side role check!
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:16px">All Users (with passwords)</h3>
+    <table>
+      <tr><th>ID</th><th>Username</th><th>Email</th><th>Password (plaintext!)</th><th>Role</th></tr>
+      {% for u in users %}
+      <tr>
+        <td><code>{{ u.id }}</code></td>
+        <td><a href="/profile/{{ u.id }}" style="color:#e94560">{{ u.username }}</a></td>
+        <td>{{ u.email }}</td>
+        <td><code style="color:#e94560">{{ u.password }}</code></td>
+        <td><span class="badge {% if u.role=='admin' %}badge-red{% else %}badge-green{% endif %}">{{ u.role }}</span></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3 style="margin-bottom:16px">All Applications</h3>
+    <table>
+      <tr><th>ID</th><th>Applicant</th><th>Job</th><th>Resume File</th><th>Status</th></tr>
+      {% for a in applications %}
+      <tr>
+        <td><code>{{ a.id }}</code></td>
+        <td>{{ a.username }}</td>
+        <td>{{ a.title }}</td>
+        <td><code>{{ a.resume }}</code></td>
+        <td><span class="badge badge-warn">{{ a.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:20px;background:#1a1a2e;color:#fff">
+    <h4 style="color:#e94560;margin-bottom:12px">🔓 API Endpoints (Sensitive Data Exposure)</h4>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+      <div><a href="/api/users" target="_blank" style="color:#e94560">/api/users</a> <span style="color:#aaa">— Returns ALL users with plaintext passwords (no auth required!)</span></div>
+      <div><a href="/api/jobs" target="_blank" style="color:#e94560">/api/jobs</a> <span style="color:#aaa">— Returns all jobs data</span></div>
+    </div>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs — JobOnStreet{% endblock %}
+{% block content %}
+<style>
+.jobs-header{background:#1a1a2e;padding:40px 20px;color:#fff;text-align:center}
+.search-bar{display:flex;max-width:600px;margin:20px auto 0;gap:0}
+.search-bar input{flex:1;padding:12px 20px;border:none;border-radius:8px 0 0 8px;font-size:14px}
+.search-bar button{padding:12px 24px;background:#e94560;color:#fff;border:none;border-radius:0 8px 8px 0;cursor:pointer;font-weight:700}
+.jobs-body{padding:40px 20px}
+.results-info{color:#666;font-size:14px;margin-bottom:20px}
+.job-row{background:#fff;border-radius:10px;padding:20px 24px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-left:4px solid #e94560}
+.job-row:hover{box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.job-info{flex:1}
+.job-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.job-company{color:#e94560;font-weight:600;font-size:14px;margin-bottom:8px}
+.job-tags{display:flex;gap:8px;flex-wrap:wrap}
+.vuln-hint{background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px 14px;font-size:12px;color:#856404;margin-bottom:20px}
+</style>
+
+<div class="jobs-header">
+  <h1 style="font-size:32px;font-weight:800">Browse All Jobs</h1>
+  <form class="search-bar" action="/jobs" method="GET">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search jobs, companies, locations...">
+    <button type="submit">Search</button>
+  </form>
+</div>
+
+<div class="jobs-body">
+  <div class="container">
+    {% if search %}
+    <div class="vuln-hint">
+      🔓 <strong>XSS Test:</strong> Search for <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code><br>
+      🔓 <strong>SQL Injection:</strong> Search for <code>' UNION SELECT 1,username,password,email,role FROM users--</code>
+    </div>
+    <div class="results-info">
+      Showing results for: <strong>{{ search | safe }}</strong> — {{ jobs|length }} job(s) found
+    </div>
+    {% endif %}
+    {% for job in jobs %}
+    <div class="job-row">
+      <div class="job-info">
+        <div class="job-title">{{ job.title }}</div>
+        <div class="job-company">{{ job.company }}</div>
+        <div class="job-tags">
+          <span class="badge badge-blue">📍 {{ job.location }}</span>
+          <span class="badge badge-green">💰 {{ job.salary }}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-shrink:0">
+        <a href="/job/{{ job.id }}" class="btn btn-outline">Details</a>
+        <a href="/apply/{{ job.id }}" class="btn btn-red">Apply</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center;padding:48px">
+      <div style="font-size:48px;margin-bottom:16px">🔍</div>
+      <h3>No jobs found</h3>
+      <p style="color:#888">Try different keywords</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+jobonstreet.db
+uploads/
+.env
+venv/

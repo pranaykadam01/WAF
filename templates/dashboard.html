@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — JobOnStreet{% endblock %}
+{% block content %}
+<style>
+.dash-wrap{padding:40px 20px;max-width:1100px;margin:0 auto}
+.dash-header{background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:12px;padding:28px 32px;color:#fff;margin-bottom:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:#fff;border-radius:10px;padding:20px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.stat-num{font-size:36px;font-weight:800;color:#e94560}
+.jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.job-card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);border-top:3px solid #e94560}
+</style>
+<div class="dash-wrap">
+  <div class="dash-header">
+    <div>
+      <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">Welcome, {{ user.username }}! 👋</h1>
+      <p style="color:#aaa">Find your next opportunity</p>
+    </div>
+    <div style="display:flex;gap:12px">
+      <a href="/profile/{{ user.id }}" class="btn btn-outline" style="color:#fff;border-color:#fff">My Profile</a>
+      {% if user.role == 'admin' %}<a href="/admin" class="btn btn-red">Admin Panel</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">{{ jobs|length }}</div><div style="color:#888;font-size:14px">Jobs Available</div></div>
+    <div class="stat-card"><div class="stat-num">6</div><div style="color:#888;font-size:14px">Vulnerabilities</div></div>
+    <div class="stat-card"><div class="stat-num">3</div><div style="color:#888;font-size:14px">Test Users</div></div>
+    <div class="stat-card"><div class="stat-num">WAF</div><div style="color:#888;font-size:14px">Protection Active</div></div>
+  </div>
+
+  <h2 style="font-size:22px;font-weight:700;margin-bottom:16px">All Job Listings</h2>
+  <div class="jobs-grid">
+    {% for job in jobs %}
+    <div class="job-card">
+      <div style="font-size:17px;font-weight:700;margin-bottom:4px">{{ job.title }}</div>
+      <div style="color:#e94560;font-weight:600;margin-bottom:12px">{{ job.company }}</div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <span class="badge badge-blue">{{ job.location }}</span>
+        <span class="badge badge-green">{{ job.salary }}</span>
+      </div>
+      <p style="font-size:13px;color:#666;margin-bottom:16px">{{ job.description[:80] }}...</p>
+      <div style="display:flex;gap:8px">
+        <a href="/job/{{ job.id }}" class="btn btn-outline" style="flex:1;text-align:center">Details</a>
+        <a href="/apply/{{ job.id }}" class="btn btn-red" style="flex:1;text-align:center">Apply</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

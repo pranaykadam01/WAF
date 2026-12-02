@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+.hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);padding:80px 20px;text-align:center;color:#fff}
+.hero h1{font-size:48px;font-weight:800;margin-bottom:16px}
+.hero h1 span{color:#e94560}
+.hero p{font-size:18px;color:#aaa;margin-bottom:36px}
+.search-bar{display:flex;max-width:600px;margin:0 auto;gap:0}
+.search-bar input{flex:1;padding:14px 20px;border:none;border-radius:8px 0 0 8px;font-size:15px}
+.search-bar button{padding:14px 28px;background:#e94560;color:#fff;border:none;border-radius:0 8px 8px 0;cursor:pointer;font-size:15px;font-weight:700}
+.stats{display:flex;justify-content:center;gap:48px;margin-top:40px}
+.stat{text-align:center}
+.stat-num{font-size:32px;font-weight:800;color:#e94560}
+.stat-label{font-size:13px;color:#aaa}
+.section{padding:60px 20px}
+.section-title{font-size:28px;font-weight:700;margin-bottom:8px}
+.section-sub{color:#888;margin-bottom:36px}
+.jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.job-card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);transition:.2s;border-left:4px solid #e94560}
+.job-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.job-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.job-company{color:#e94560;font-weight:600;margin-bottom:12px}
+.job-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.job-meta span{font-size:13px;color:#666;display:flex;align-items:center;gap:4px}
+.vuln-section{background:#1a1a2e;padding:60px 20px;color:#fff}
+.vuln-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:32px}
+.vuln-card{background:#16213e;border:1px solid #e94560;border-radius:10px;padding:20px;text-align:center}
+.vuln-card h3{color:#e94560;margin-bottom:8px;font-size:15px}
+.vuln-card p{color:#aaa;font-size:13px}
+</style>
+
+<div class="hero">
+  <h1>Find Your <span>Dream Job</span> Today</h1>
+  <p>Connect with top companies across India. 500+ jobs available.</p>
+  <form class="search-bar" action="/jobs" method="GET">
+    <input type="text" name="q" placeholder="Search jobs, companies, skills...">
+    <button type="submit">Search</button>
+  </form>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Jobs Posted</div></div>
+    <div class="stat"><div class="stat-num">200+</div><div class="stat-label">Companies</div></div>
+    <div class="stat"><div class="stat-num">10K+</div><div class="stat-label">Candidates</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="container">
+    <h2 class="section-title">Featured Jobs</h2>
+    <p class="section-sub">Handpicked opportunities for you</p>
+    <div class="jobs-grid">
+      {% for job in jobs %}
+      <div class="job-card">
+        <div class="job-title">{{ job.title }}</div>
+        <div class="job-company">{{ job.company }}</div>
+        <div class="job-meta">
+          <span>📍 {{ job.location }}</span>
+          <span>💰 {{ job.salary }}</span>
+        </div>
+        <p style="font-size:13px;color:#666;margin-bottom:16px">{{ job.description[:100] }}...</p>
+        <a href="/job/{{ job.id }}" class="btn btn-red">View & Apply</a>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:32px">
+      <a href="/jobs" class="btn btn-outline" style="padding:12px 36px">View All Jobs</a>
+    </div>
+  </div>
+</div>
+
+<div class="vuln-section">
+  <div class="container">
+    <h2 style="text-align:center;margin-bottom:8px">🔓 Vulnerability Testing Points</h2>
+    <p style="text-align:center;color:#aaa;margin-bottom:0">Test these attack vectors against Barracuda WAF</p>
+    <div class="vuln-grid">
+      <div class="vuln-card"><h3>SQL Injection</h3><p>Login form & search — try ' OR '1'='1</p></div>
+      <div class="vuln-card"><h3>XSS</h3><p>Comments & search — try &lt;script&gt;alert(1)&lt;/script&gt;</p></div>
+      <div class="vuln-card"><h3>File Upload</h3><p>Apply page — upload .php .sh .exe files</p></div>
+      <div class="vuln-card"><h3>IDOR</h3><p>Profile — change user ID in URL /profile/1</p></div>
+      <div class="vuln-card"><h3>Command Injection</h3><p>Ping tool — try 8.8.8.8; cat /etc/passwd</p></div>
+      <div class="vuln-card"><h3>Sensitive Data</h3><p>API — /api/users exposes all passwords</p></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Profile — {{ profile_user.username }}{% endblock %}
+{% block content %}
+<style>
+.profile-wrap{padding:40px 20px;max-width:800px;margin:0 auto}
+.profile-header{background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:12px;padding:32px;color:#fff;margin-bottom:24px;display:flex;align-items:center;gap:24px}
+.avatar{width:80px;height:80px;border-radius:50%;background:#e94560;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;flex-shrink:0}
+</style>
+<div class="profile-wrap">
+  <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px 14px;font-size:12px;color:#856404;margin-bottom:20px">
+    🔓 <strong>IDOR Vulnerability:</strong> Change the user ID in the URL to view any user's profile and applications.<br>
+    Try: <a href="/profile/1" style="color:#856404">/profile/1</a> · <a href="/profile/2" style="color:#856404">/profile/2</a> · <a href="/profile/3" style="color:#856404">/profile/3</a>
+  </div>
+
+  <div class="profile-header">
+    <div class="avatar">{{ profile_user.username[0].upper() }}</div>
+    <div>
+      <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">{{ profile_user.username }}</h1>
+      <div style="color:#aaa;margin-bottom:8px">{{ profile_user.email }}</div>
+      <span class="badge {% if profile_user.role == 'admin' %}badge-red{% else %}badge-green{% endif %}">
+        {{ profile_user.role.upper() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:16px">Account Details</h3>
+    <table style="width:100%;font-size:14px;border-collapse:collapse">
+      <tr style="border-bottom:1px solid #eee"><td style="padding:10px;color:#888;width:150px">User ID</td><td style="padding:10px"><code>{{ profile_user.id }}</code></td></tr>
+      <tr style="border-bottom:1px solid #eee"><td style="padding:10px;color:#888">Username</td><td style="padding:10px">{{ profile_user.username }}</td></tr>
+      <tr style="border-bottom:1px solid #eee"><td style="padding:10px;color:#888">Email</td><td style="padding:10px">{{ profile_user.email }}</td></tr>
+      <tr style="border-bottom:1px solid #eee"><td style="padding:10px;color:#888">Password</td><td style="padding:10px"><code style="color:#e94560">{{ profile_user.password }}</code> <span style="font-size:11px;color:#e94560">(IDOR exposes plaintext!)</span></td></tr>
+      <tr><td style="padding:10px;color:#888">Role</td><td style="padding:10px">{{ profile_user.role }}</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3 style="margin-bottom:16px">Job Applications</h3>
+    {% for app in applications %}
+    <div style="border:1px solid #eee;border-radius:8px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:600">{{ app.title }}</div>
+        <div style="font-size:12px;color:#888;margin-top:4px">Resume: {{ app.resume }}</div>
+      </div>
+      <span class="badge badge-warn">{{ app.status }}</span>
+    </div>
+    {% else %}
+    <p style="color:#888;font-size:14px">No applications yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} — JobOnStreet{% endblock %}
+{% block content %}
+<style>
+.job-hero{background:#1a1a2e;padding:40px 20px;color:#fff}
+.job-body{padding:40px 20px}
+.two-col{display:grid;grid-template-columns:2fr 1fr;gap:24px}
+@media(max-width:768px){.two-col{grid-template-columns:1fr}}
+.comment-box{background:#f8f9fa;border-radius:8px;padding:16px;margin-bottom:12px;border-left:3px solid #e94560}
+.comment-user{font-weight:700;font-size:13px;color:#e94560;margin-bottom:4px}
+.comment-text{font-size:14px}
+</style>
+
+<div class="job-hero">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
+      <div>
+        <h1 style="font-size:32px;font-weight:800;margin-bottom:8px">{{ job.title }}</h1>
+        <div style="color:#e94560;font-size:18px;font-weight:600;margin-bottom:12px">{{ job.company }}</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <span style="color:#aaa">📍 {{ job.location }}</span>
+          <span style="color:#aaa">💰 {{ job.salary }}</span>
+        </div>
+      </div>
+      <a href="/apply/{{ job.id }}" class="btn btn-red" style="padding:14px 32px;font-size:16px">Apply Now</a>
+    </div>
+  </div>
+</div>
+
+<div class="job-body">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <h3 style="margin-bottom:16px">Job Description</h3>
+          <p style="color:#555;line-height:1.8">{{ job.description }}</p>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <h3 style="margin-bottom:4px">Comments & Reviews</h3>
+          <div class="vuln-hint" style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px 14px;font-size:12px;color:#856404;margin:12px 0">
+            🔓 <strong>Stored XSS Test:</strong> Post <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> as a comment
+          </div>
+          {% for c in comments %}
+          <div class="comment-box">
+            <div class="comment-user">{{ c.username }}</div>
+            <!-- VULNERABLE: comment rendered without escaping -->
+            <div class="comment-text">{{ c.comment | safe }}</div>
+          </div>
+          {% else %}
+          <p style="color:#888;font-size:14px">No comments yet. Be the first!</p>
+          {% endfor %}
+
+          {% if user %}
+          <form method="POST" style="margin-top:16px">
+            <div class="form-group">
+              <label>Add a Comment</label>
+              <textarea name="comment" rows="3" placeholder="Share your experience or ask a question..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-blue">Post Comment</button>
+          </form>
+          {% else %}
+          <p style="margin-top:16px;font-size:14px"><a href="/login" style="color:#e94560">Login</a> to post a comment</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3 style="margin-bottom:16px">Job Summary</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
+            <div><strong>Company:</strong><br><span style="color:#e94560">{{ job.company }}</span></div>
+            <div><strong>Location:</strong><br>{{ job.location }}</div>
+            <div><strong>Salary:</strong><br>{{ job.salary }}</div>
+            <div><strong>Job ID:</strong><br><code>#{{ job.id }}</code></div>
+          </div>
+          <a href="/apply/{{ job.id }}" class="btn btn-red" style="width:100%;text-align:center;margin-top:20px;padding:12px">Apply for this Job</a>
+        </div>
+
+        <div class="card" style="margin-top:16px;background:#1a1a2e;color:#fff">
+          <h4 style="color:#e94560;margin-bottom:12px">🔓 IDOR Test</h4>
+          <p style="font-size:12px;color:#aaa">View other users' profiles by changing the ID in URL:</p>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+            <a href="/profile/1" style="color:#e94560;font-size:13px">/profile/1 (admin)</a>
+            <a href="/profile/2" style="color:#e94560;font-size:13px">/profile/2 (john)</a>
+            <a href="/profile/3" style="color:#e94560;font-size:13px">/profile/3 (jane)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
